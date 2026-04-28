@@ -1,0 +1,88 @@
+<div
+  id="airport-form-wrapper"
+  class="{% if form.errors %}block{% else %}hidden{% endif %} mt-6 border border-gray-200 rounded-2xl bg-gray-50 p-6"
+>
+  <div class="flex items-center justify-between mb-4">
+    <h3 class="text-lg font-semibold text-gray-800">Create Tree / Add Leaf Node</h3>
+
+    <button
+      type="button"
+      id="close-airport-form"
+      class="text-sm text-red-600 font-medium hover:text-red-700"
+    >
+      Close
+    </button>
+  </div>
+
+  <div class="mb-4 rounded-xl bg-blue-50 border border-blue-100 p-4 text-sm text-blue-800">
+    <p>
+      <strong>ROOT:</strong> Select <strong>ROOT</strong>, keep parent empty,
+      keep distance empty.
+    </p>
+    <p class="mt-1">
+      <strong>Leaf Node:</strong> Select <strong>LEFT</strong> or
+      <strong>RIGHT</strong>, choose parent, and enter distance in KM.
+    </p>
+  </div>
+
+  <form method="post" class="space-y-4">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="rounded-lg border border-red-200 bg-red-50 text-red-700 px-4 py-3">
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Airport Code</label>
+        {{ form.airport_code }}
+        {% if form.airport_code.errors %}
+          <p class="text-red-600 text-sm mt-1">{{ form.airport_code.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Parent Airport</label>
+        {{ form.parent }}
+        {% if form.parent.errors %}
+          <p class="text-red-600 text-sm mt-1">{{ form.parent.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Position</label>
+        {{ form.position }}
+        {% if form.position.errors %}
+          <p class="text-red-600 text-sm mt-1">{{ form.position.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Distance from Parent (KM)</label>
+        {{ form.distance_from_parent }}
+        {% if form.distance_from_parent.errors %}
+          <p class="text-red-600 text-sm mt-1">{{ form.distance_from_parent.errors.0 }}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="flex gap-3 pt-2">
+      <button
+        type="submit"
+        class="inline-flex items-center rounded-xl bg-blue-600 px-5 py-2.5 text-white font-medium shadow hover:bg-blue-700 transition"
+      >
+        Save Node
+      </button>
+
+      <button
+        type="button"
+        id="cancel-airport-form"
+        class="inline-flex items-center rounded-xl bg-gray-200 px-5 py-2.5 text-gray-800 font-medium hover:bg-gray-300 transition"
+      >
+        Cancel
+      </button>
+    </div>
+  </form>
+</div>

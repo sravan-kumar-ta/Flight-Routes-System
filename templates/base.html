@@ -1,0 +1,55 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Django AJAX Navbar{% endblock %}</title>
+
+    <!-- Tailwind via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-100 min-h-screen">
+    <!-- Navbar -->
+    <nav class="bg-blue-600 text-white shadow-md">
+      <div class="max-w-6xl mx-auto px-4 py-4 flex justify-center">
+        <div class="flex items-center space-x-8">
+          <a
+            href="{% url 'home' %}"
+            class="nav-link hover:text-yellow-300 font-medium transition"
+            data-url="{% url 'home' %}"
+          >
+            Home
+          </a>
+          <a
+            href="{% url 'path_length' %}"
+            class="nav-link hover:text-yellow-300 font-medium transition"
+            data-url="{% url 'path_length' %}"
+          >
+            Path Length
+          </a>
+          <a
+            href="{% url 'contact' %}"
+            class="nav-link hover:text-yellow-300 font-medium transition"
+            data-url="{% url 'contact' %}"
+          >
+            Contact
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 py-8">
+      <div
+        id="content-area"
+        class="bg-white rounded-2xl shadow-md p-6 transition-all duration-300"
+      >
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+
+    <!-- External JS -->
+    <script src="{% static 'js/main.js' %}"></script>
+  </body>
+</html>

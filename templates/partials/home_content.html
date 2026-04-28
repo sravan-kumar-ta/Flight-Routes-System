@@ -1,0 +1,55 @@
+<div class="space-y-8">
+  <!-- Page Header -->
+  <div>
+    <h1 class="text-3xl font-bold text-gray-800">Airport Route Tree</h1>
+    <p class="text-gray-600 mt-2">
+      Create the root airport and add leaf nodes with distance from parent (KM).
+    </p>
+  </div>
+
+  <!-- Messages -->
+  {% if messages %}
+    <div class="space-y-2">
+      {% for message in messages %}
+        <div class="rounded-lg border border-green-200 bg-green-50 text-green-700 px-4 py-3">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Tree View -->
+  <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6">
+    <h2 class="text-xl font-semibold text-gray-800 mb-4">Tree View</h2>
+
+    {% if tree_data %}
+      <div class="overflow-x-auto">
+        <div class="min-w-[700px] flex justify-center">
+          {% include 'partials/tree_node.html' with tree=tree_data %}
+        </div>
+      </div>
+    {% else %}
+      <div class="rounded-xl border border-yellow-200 bg-yellow-50 text-yellow-800 px-4 py-3">
+        No root node found. Create a <strong>ROOT</strong> airport first.
+      </div>
+    {% endif %}
+
+    <!-- Add Airport Button BELOW the tree -->
+    <div class="mt-6 flex justify-center">
+      <button
+        type="button"
+        id="toggle-airport-form"
+        class="inline-flex items-center justify-center rounded-xl bg-blue-600 px-5 py-2.5 text-white font-medium shadow hover:bg-blue-700 transition"
+      >
+        {% if tree_data %}
+          + Add Airport
+        {% else %}
+          + Create Root Airport
+        {% endif %}
+      </button>
+    </div>
+
+    <!-- Separate Form Partial BELOW the button -->
+    {% include 'partials/airport_form.html' %}
+  </div>
+</div>
