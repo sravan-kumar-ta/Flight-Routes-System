@@ -87,6 +87,30 @@ def get_path_between_nodes(from_node, to_node):
     return path_nodes, total_distance
 
 
+def find_longest_from_root():
+    """
+    Returns:
+    - longest_node: AirportNode with maximum distance from root
+    - path_nodes: list of nodes from root to longest_node
+    - total_distance: max distance from root
+    """
+    nodes = AirportNode.objects.all()
+
+    longest_node = None
+    longest_path_nodes = []
+    max_distance = -1
+
+    for node in nodes:
+        path_nodes, total_distance = get_path_from_root(node)
+
+        if total_distance > max_distance:
+            max_distance = total_distance
+            longest_node = node
+            longest_path_nodes = path_nodes
+
+    return longest_node, longest_path_nodes, max_distance
+
+
 def home(request):
     if request.method == 'POST':
         form = AirportNodeForm(request.POST)
@@ -243,3 +267,32 @@ def shortest_route_view(request):
         return render(request, 'partials/shortest_route_content.html', context)
 
     return render(request, 'shortest_route.html', context)
+
+
+def longest_route_view(request):
+    result = None
+
+    root = AirportNode.objects.filter(position='ROOT').first()
+    tree_data = build_tree(root) if root else None
+
+    if request.method == 'POST':
+        if root:
+            longest_node, path_nodes, total_distance = find_longest_from_root()
+
+            if longest_node:
+                result = {
+                    'target_node': longest_node,
+                    'path_nodes': path_nodes,
+                    'path_display': " → ".join(node.airport_code for node in path_nodes),
+                    'total_distance': total_distance,
+                }
+
+    context = {
+        'result': result,
+        'tree_data': tree_data,
+    }
+
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest' and request.method == 'GET':
+        return render(request, 'partials/longest_route_content.html', context)
+
+    return render(request, 'longest_route.html', context)

@@ -4,14 +4,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{% block title %}Django AJAX Navbar{% endblock %}</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'img/flight.jpg' %}">
+    <title>My Airport</title>
 
     <!-- Tailwind via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
   </head>
   <body class="bg-gray-100 min-h-screen">
-    <!-- Navbar -->
-    <nav class="bg-blue-600 text-white shadow-md">
+    <!-- Fixed Navbar -->
+    <nav class="fixed top-0 left-0 w-full bg-blue-600 text-white shadow-md z-50">
       <div class="max-w-6xl mx-auto px-4 py-4 flex justify-center">
         <div class="flex items-center space-x-8">
           <a
@@ -35,12 +36,20 @@
           >
             Shortest Route
           </a>
+          <a
+            href="{% url 'longest_route' %}"
+            class="nav-link hover:text-yellow-300 font-medium transition"
+            data-url="{% url 'longest_route' %}"
+          >
+            Longest Route
+          </a>
         </div>
       </div>
     </nav>
 
     <!-- Main Content -->
-    <main class="max-w-6xl mx-auto px-4 py-8">
+    <!-- pt-24 pushes content below fixed navbar -->
+    <main class="max-w-6xl mx-auto px-4 pt-24 pb-8">
       <div
         id="content-area"
         class="bg-white rounded-2xl shadow-md p-6 transition-all duration-300"
