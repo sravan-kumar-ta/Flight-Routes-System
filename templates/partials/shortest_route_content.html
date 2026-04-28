@@ -1,0 +1,153 @@
+<div class="space-y-8">
+  <!-- Page Header -->
+  <div>
+    <h1 class="text-3xl font-bold text-gray-800">Find Shortest Route Between Two Airport Options</h1>
+    <p class="text-gray-600 mt-2">
+      Enter one source airport and two destination airports. The system will compare both routes and display the shorter one.
+    </p>
+  </div>
+
+  <!-- Search Form -->
+  <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6">
+    <h2 class="text-xl font-semibold text-gray-800 mb-4">Compare Two Destination Routes</h2>
+
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+
+      {% if route_form.non_field_errors %}
+        <div class="rounded-lg border border-red-200 bg-red-50 text-red-700 px-4 py-3">
+          {{ route_form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">From Airport</label>
+          {{ route_form.from_airport }}
+          {% if route_form.from_airport.errors %}
+            <p class="text-red-600 text-sm mt-1">{{ route_form.from_airport.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">To Airport 1</label>
+          {{ route_form.to_airport_1 }}
+          {% if route_form.to_airport_1.errors %}
+            <p class="text-red-600 text-sm mt-1">{{ route_form.to_airport_1.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">To Airport 2</label>
+          {{ route_form.to_airport_2 }}
+          {% if route_form.to_airport_2.errors %}
+            <p class="text-red-600 text-sm mt-1">{{ route_form.to_airport_2.errors.0 }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <button
+        type="submit"
+        class="inline-flex items-center rounded-xl bg-blue-600 px-5 py-2.5 text-white font-medium shadow hover:bg-blue-700 transition"
+      >
+        Compare Routes
+      </button>
+    </form>
+  </div>
+
+  <!-- Result -->
+  {% if result %}
+    <div class="space-y-6">
+      <!-- Route 1 -->
+      <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-4">Route to Destination 1 ({{ result.route_1.target.airport_code }})</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl bg-blue-50 border border-blue-100 p-4">
+            <p class="text-sm text-gray-600">Path</p>
+            <p class="text-lg font-semibold text-gray-800 mt-1">
+              {{ result.route_1.path_display }}
+            </p>
+          </div>
+
+          <div class="rounded-xl bg-green-50 border border-green-100 p-4">
+            <p class="text-sm text-gray-600">Distance</p>
+            <p class="text-lg font-bold text-green-700 mt-1">
+              {{ result.route_1.distance }} KM
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Route 2 -->
+      <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-4">Route to Destination 2 ({{ result.route_2.target.airport_code }})</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl bg-blue-50 border border-blue-100 p-4">
+            <p class="text-sm text-gray-600">Path</p>
+            <p class="text-lg font-semibold text-gray-800 mt-1">
+              {{ result.route_2.path_display }}
+            </p>
+          </div>
+
+          <div class="rounded-xl bg-green-50 border border-green-100 p-4">
+            <p class="text-sm text-gray-600">Distance</p>
+            <p class="text-lg font-bold text-green-700 mt-1">
+              {{ result.route_2.distance }} KM
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shortest Result -->
+      <div class="bg-white border border-purple-200 rounded-2xl shadow-sm p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-4">Shortest Route Result</h2>
+
+        {% if result.shortest %}
+          <div class="rounded-xl bg-purple-50 border border-purple-100 p-4 space-y-3">
+            <p class="text-sm text-gray-600">{{ result.shortest_label }}</p>
+
+            <p class="text-lg font-bold text-purple-700">
+              Shortest Destination: {{ result.shortest.target.airport_code }}
+            </p>
+
+            <p class="text-gray-800">
+              <span class="font-semibold">Path:</span> {{ result.shortest.path_display }}
+            </p>
+
+            <p class="text-gray-800">
+              <span class="font-semibold">Distance:</span> {{ result.shortest.distance }} KM
+            </p>
+          </div>
+        {% else %}
+          <div class="rounded-xl bg-yellow-50 border border-yellow-100 p-4">
+            <p class="text-lg font-semibold text-yellow-800">
+              {{ result.shortest_label }}
+            </p>
+            <p class="text-gray-700 mt-2">
+              Both routes have equal distance.
+            </p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Tree View -->
+  <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6">
+    <h2 class="text-xl font-semibold text-gray-800 mb-4">Tree View</h2>
+
+    {% if tree_data %}
+      <div class="overflow-x-auto">
+        <div class="min-w-[700px] flex justify-center">
+          {% include 'partials/tree_node.html' with tree=tree_data %}
+        </div>
+      </div>
+    {% else %}
+      <div class="rounded-xl border border-yellow-200 bg-yellow-50 text-yellow-800 px-4 py-3">
+        No root node found. Please create the airport tree first from the Home page.
+      </div>
+    {% endif %}
+  </div>
+</div>

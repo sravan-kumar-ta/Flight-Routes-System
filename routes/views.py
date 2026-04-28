@@ -6,7 +6,7 @@ from .models import AirportNode
 
 from django.shortcuts import render, redirect
 from django.contrib import messages
-from .forms import AirportNodeForm, PathSearchForm
+from .forms import AirportNodeForm, PathSearchForm, ShortestRouteForm
 from .models import AirportNode
 
 
@@ -44,6 +44,49 @@ def get_path_from_root(target_node):
     return path_nodes, total_distance
 
 
+def get_path_between_nodes(from_node, to_node):
+    """
+    Returns:
+    - path_nodes: list of AirportNode objects from from_node to to_node
+    - total_distance: total distance along the path
+    """
+    from_root_path, _ = get_path_from_root(from_node)
+    to_root_path, _ = get_path_from_root(to_node)
+
+    # Find Lowest Common Ancestor (LCA)
+    i = 0
+    while i < min(len(from_root_path), len(to_root_path)) and from_root_path[i].id == to_root_path[i].id:
+        i += 1
+
+    lca_index = i - 1
+
+    # Nodes from source up to LCA (excluding LCA), reversed
+    upward_path = from_root_path[lca_index + 1:]
+    upward_path.reverse()
+
+    # Nodes from LCA to target (including LCA)
+    downward_path = to_root_path[lca_index:]
+
+    # Full path
+    path_nodes = upward_path + downward_path
+
+    # Distance calculation:
+    # sum distance_from_parent for all nodes in path except the first node
+    total_distance = 0
+    for idx in range(1, len(path_nodes)):
+        current_node = path_nodes[idx]
+        previous_node = path_nodes[idx - 1]
+
+        # If current_node is child of previous_node
+        if current_node.parent and current_node.parent.id == previous_node.id:
+            total_distance += current_node.distance_from_parent or 0
+        # Else previous_node is child of current_node
+        elif previous_node.parent and previous_node.parent.id == current_node.id:
+            total_distance += previous_node.distance_from_parent or 0
+
+    return path_nodes, total_distance
+
+
 def home(request):
     if request.method == 'POST':
         form = AirportNodeForm(request.POST)
@@ -71,8 +114,6 @@ def home(request):
     return render(request, 'home.html', context)
 
 
-
-
 def path_length_view(request):
     search_form = PathSearchForm()
     result = None
@@ -87,7 +128,8 @@ def path_length_view(request):
             airport_code = search_form.cleaned_data['airport_code']
 
             try:
-                target_node = AirportNode.objects.get(airport_code__iexact=airport_code)
+                target_node = AirportNode.objects.get(
+                    airport_code__iexact=airport_code)
 
                 path_nodes, total_distance = get_path_from_root(target_node)
 
@@ -99,7 +141,8 @@ def path_length_view(request):
                 }
 
             except AirportNode.DoesNotExist:
-                search_form.add_error('airport_code', "Airport node not found.")
+                search_form.add_error(
+                    'airport_code', "Airport node not found.")
 
     context = {
         'search_form': search_form,
@@ -113,7 +156,90 @@ def path_length_view(request):
     return render(request, 'path_length.html', context)
 
 
-def contact(request):
-    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
-        return render(request, 'partials/contact_content.html')
-    return render(request, 'contact.html')
+def shortest_route_view(request):
+    route_form = ShortestRouteForm()
+    result = None
+
+    root = AirportNode.objects.filter(position='ROOT').first()
+    tree_data = build_tree(root) if root else None
+
+    if request.method == 'POST':
+        route_form = ShortestRouteForm(request.POST)
+
+        if route_form.is_valid():
+            from_code = route_form.cleaned_data['from_airport']
+            to_code_1 = route_form.cleaned_data['to_airport_1']
+            to_code_2 = route_form.cleaned_data['to_airport_2']
+
+            try:
+                from_node = AirportNode.objects.get(
+                    airport_code__iexact=from_code)
+            except AirportNode.DoesNotExist:
+                route_form.add_error(
+                    'from_airport', "Source airport not found.")
+                from_node = None
+
+            try:
+                to_node_1 = AirportNode.objects.get(
+                    airport_code__iexact=to_code_1)
+            except AirportNode.DoesNotExist:
+                route_form.add_error(
+                    'to_airport_1', "Destination 1 airport not found.")
+                to_node_1 = None
+
+            try:
+                to_node_2 = AirportNode.objects.get(
+                    airport_code__iexact=to_code_2)
+            except AirportNode.DoesNotExist:
+                route_form.add_error(
+                    'to_airport_2', "Destination 2 airport not found.")
+                to_node_2 = None
+
+            if from_node and to_node_1 and to_node_2:
+                path_1_nodes, distance_1 = get_path_between_nodes(
+                    from_node, to_node_1)
+                path_2_nodes, distance_2 = get_path_between_nodes(
+                    from_node, to_node_2)
+
+                route_1 = {
+                    'target': to_node_1,
+                    'path_nodes': path_1_nodes,
+                    'path_display': " → ".join(node.airport_code for node in path_1_nodes),
+                    'distance': distance_1,
+                }
+
+                route_2 = {
+                    'target': to_node_2,
+                    'path_nodes': path_2_nodes,
+                    'path_display': " → ".join(node.airport_code for node in path_2_nodes),
+                    'distance': distance_2,
+                }
+
+                if distance_1 < distance_2:
+                    shortest = route_1
+                    shortest_label = "Destination 1"
+                elif distance_2 < distance_1:
+                    shortest = route_2
+                    shortest_label = "Destination 2"
+                else:
+                    shortest = None
+                    shortest_label = "Both destinations have the same distance"
+
+                result = {
+                    'from_node': from_node,
+                    'route_1': route_1,
+                    'route_2': route_2,
+                    'shortest': shortest,
+                    'shortest_label': shortest_label,
+                }
+
+    context = {
+        'route_form': route_form,
+        'result': result,
+        'tree_data': tree_data,
+    }
+
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest' and request.method == 'GET':
+        return render(request, 'partials/shortest_route_content.html', context)
+
+    return render(request, 'shortest_route.html', context)
